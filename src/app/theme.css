@@ -1,0 +1,20 @@
+:root {
+	--color-principal: #2d7980;
+	--color-destaque: #f2d155;
+	--color-claro: #80c8cf;
+	--color-escuro: #112e31;
+
+	--color-surface: #1b393c;
+	--color-border: #2a4f53;
+	--color-text: #e6f4f5;
+	--color-white: #ffffff;
+
+	color-scheme: dark;
+}
+
+body {
+	margin: 0;
+	background: var(--color-escuro);
+	color: var(--color-text);
+	font-family: Inter, system-ui, sans-serif;
+}
