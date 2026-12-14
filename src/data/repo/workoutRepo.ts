@@ -1,0 +1,54 @@
+import { db } from "../db";
+import type { Workout, WorkoutSet } from "../types";
+
+export async function startWorkout(title: string): Promise<Workout> {
+	const now = Date.now();
+	const workout: Workout = {
+		id: crypto.randomUUID(),
+		title,
+		startedAt: now,
+		updatedAt: now,
+	};
+	await db.workouts.add(workout);
+	return workout;
+}
+
+export function getActiveWorkout(): Promise<Workout | undefined> {
+	return db.workouts
+		.orderBy("startedAt")
+		.reverse()
+		.filter((workout) => workout.endedAt === undefined)
+		.first();
+}
+
+export async function finishWorkout(id: string): Promise<void> {
+	const now = Date.now();
+	await db.workouts.update(id, { endedAt: now, updatedAt: now });
+}
+
+type NewSet = Pick<
+	WorkoutSet,
+	"workoutId" | "exerciseId" | "weightKg" | "reps"
+>;
+
+export async function addSet(input: NewSet): Promise<WorkoutSet> {
+	const now = Date.now();
+	const order = await db.sets
+		.where("workoutId")
+		.equals(input.workoutId)
+		.count();
+	const set: WorkoutSet = {
+		...input,
+		id: crypto.randomUUID(),
+		order,
+		doneAt: now,
+		isPR: false,
+		updatedAt: now,
+	};
+	await db.sets.add(set);
+	return set;
+}
+
+export function listSets(workoutId: string): Promise<WorkoutSet[]> {
+	return db.sets.where("workoutId").equals(workoutId).sortBy("order");
+}
