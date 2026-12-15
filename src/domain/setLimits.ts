@@ -1,0 +1,11 @@
+export const MAX_WEIGHT_KG = 1000;
+export const MIN_REPS = 1;
+export const MAX_REPS = 100;
+
+export function isValidWeight(weightKg: number): boolean {
+	return Number.isFinite(weightKg) && weightKg > 0 && weightKg <= MAX_WEIGHT_KG;
+}
+
+export function isValidReps(reps: number): boolean {
+	return Number.isInteger(reps) && reps >= MIN_REPS && reps <= MAX_REPS;
+}
