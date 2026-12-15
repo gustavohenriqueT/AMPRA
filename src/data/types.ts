@@ -40,3 +40,10 @@ export type Unlocked = {
 	key: string;
 	unlockedAt: number;
 };
+
+export type Goal = {
+	id: string;
+	effectiveFrom: number;
+	weeklyGoal: number;
+	updatedAt: number;
+};

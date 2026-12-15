@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
 import type {
 	Exercise,
+	Goal,
 	PersonalRecord,
 	Unlocked,
 	Workout,
@@ -13,6 +14,7 @@ export const db = new Dexie("ampra") as Dexie & {
 	sets: EntityTable<WorkoutSet, "id">;
 	records: EntityTable<PersonalRecord, "id">;
 	unlocked: EntityTable<Unlocked, "key">;
+	goals: EntityTable<Goal, "id">;
 };
 
 db.version(1).stores({
@@ -21,4 +23,8 @@ db.version(1).stores({
 	sets: "id, workoutId, exerciseId, [exerciseId+doneAt]",
 	records: "id, exerciseId",
 	unlocked: "key",
+});
+
+db.version(2).stores({
+	goals: "id, effectiveFrom",
 });
