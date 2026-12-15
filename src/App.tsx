@@ -30,7 +30,11 @@ function App() {
 	return (
 		<main style={{ padding: 24 }}>
 			<h1 style={{ color: "var(--color-text)" }}>{APP_NAME}</h1>
-			<button type="button" onClick={() => start("Treino de teste")}>
+			<button
+				type="button"
+				className="button"
+				onClick={() => start("Treino de teste")}
+			>
 				Iniciar treino
 			</button>
 		</main>

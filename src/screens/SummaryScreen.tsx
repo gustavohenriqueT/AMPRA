@@ -119,7 +119,7 @@ export function SummaryScreen() {
 				);
 			})}
 
-			<button type="button" onClick={dismiss}>
+			<button type="button" className="button" onClick={dismiss}>
 				Fechar
 			</button>
 		</main>

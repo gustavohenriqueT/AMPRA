@@ -95,7 +95,9 @@ export function WorkoutScreen() {
 					/>
 				</label>
 
-				<button type="submit">Registrar série</button>
+				<button type="submit" className="button">
+					Registrar série
+				</button>
 			</form>
 
 			{lastPR ? <p style={prStyle}>Novo PR!</p> : null}
@@ -115,7 +117,11 @@ export function WorkoutScreen() {
 				})}
 			</ol>
 
-			<button type="button" onClick={finish}>
+			<button
+				type="button"
+				className="button button-secondary"
+				onClick={finish}
+			>
 				Finalizar treino
 			</button>
 		</main>

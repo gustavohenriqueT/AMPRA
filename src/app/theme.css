@@ -27,3 +27,35 @@ input,
 select {
 	font: inherit;
 }
+
+.button {
+	height: 54px;
+	padding: 0 20px;
+	border: 1px solid rgb(128 200 207 / 0.5);
+	border-radius: 14px;
+	background: var(--color-principal);
+	color: var(--color-white);
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.button-secondary {
+	background: transparent;
+	color: var(--color-text);
+}
+
+.button:active {
+	transform: scale(0.98);
+}
+
+.button:focus-visible {
+	outline: 2px solid var(--color-claro);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.button {
+		transition: transform 100ms;
+	}
+}
