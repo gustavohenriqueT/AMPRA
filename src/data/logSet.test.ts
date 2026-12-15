@@ -1,11 +1,12 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "./db";
-import { logSet } from "./logSet";
+import { logSet, logSetByName } from "./logSet";
 
 const base = { workoutId: "w1", exerciseId: "bench" };
 
 beforeEach(async () => {
+	await db.exercises.clear();
 	await db.sets.clear();
 	await db.records.clear();
 });
@@ -39,5 +40,56 @@ describe("logSet", () => {
 
 	it("rejects a set with zero reps", async () => {
 		await expect(logSet({ ...base, weightKg: 60, reps: 0 })).rejects.toThrow();
+	});
+
+	it("rejects a set with a non-numeric weight", async () => {
+		const input = { ...base, weightKg: Number.NaN, reps: 8 };
+
+		await expect(logSet(input)).rejects.toThrow();
+	});
+});
+
+function logByName(exerciseName: string) {
+	return logSetByName({
+		workoutId: "w1",
+		exerciseName,
+		weightKg: 30,
+		reps: 10,
+	});
+}
+
+describe("logSetByName", () => {
+	it("creates a custom exercise for an unknown name", async () => {
+		await logByName("Supino Reto (Halteres)");
+
+		const exercises = await db.exercises.toArray();
+
+		expect(exercises).toHaveLength(1);
+		expect(exercises[0]).toMatchObject({
+			name: "Supino Reto (Halteres)",
+			isCustom: true,
+		});
+	});
+
+	it("reuses the exercise when the name differs in case and spaces", async () => {
+		await logByName("Supino Reto");
+		await logByName("  supino   reto ");
+
+		const sets = await db.sets.toArray();
+
+		expect(await db.exercises.count()).toBe(1);
+		expect(sets[0].exerciseId).toBe(sets[1].exerciseId);
+	});
+
+	it("creates nothing when the set is invalid", async () => {
+		const input = {
+			workoutId: "w1",
+			exerciseName: "Remada Nova",
+			weightKg: 0,
+			reps: 10,
+		};
+
+		await expect(logSetByName(input)).rejects.toThrow();
+		expect(await db.exercises.count()).toBe(0);
 	});
 });
