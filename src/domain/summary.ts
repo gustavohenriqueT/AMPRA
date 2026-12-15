@@ -1,14 +1,16 @@
 import { oneRepMax } from "./oneRepMax";
 import { elapsedMs } from "./timer";
+import type { SetKind } from "./types";
 import { totalVolume } from "./volume";
+import { workingSets } from "./workingSets";
 
 export type SummarySet = {
 	exerciseId: string;
 	weightKg: number;
 	reps: number;
 	isPR: boolean;
+	kind: SetKind;
 };
-
 export type PRHighlight = {
 	exerciseId: string;
 	weightKg: number;
@@ -53,7 +55,8 @@ function bestPRs(sets: SummarySet[]): PRHighlight[] {
 }
 
 export function summarizeWorkout(input: SummaryInput): WorkoutSummary {
-	const { startedAt, endedAt, sets } = input;
+	const { startedAt, endedAt } = input;
+	const sets = workingSets(input.sets);
 
 	return {
 		durationMs: elapsedMs(startedAt, endedAt),

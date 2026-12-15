@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { summarizeWorkout } from "./summary";
+import { type SummarySet, summarizeWorkout } from "./summary";
 
 const at = { startedAt: 0, endedAt: 3_600_000 };
 
-const sets = [
-	{ exerciseId: "bench", weightKg: 60, reps: 10, isPR: false },
-	{ exerciseId: "bench", weightKg: 70, reps: 10, isPR: true },
-	{ exerciseId: "bench", weightKg: 75, reps: 10, isPR: true },
-	{ exerciseId: "squat", weightKg: 100, reps: 5, isPR: false },
+const sets: SummarySet[] = [
+	{ exerciseId: "bench", weightKg: 60, reps: 10, isPR: false, kind: "work" },
+	{ exerciseId: "bench", weightKg: 70, reps: 10, isPR: true, kind: "work" },
+	{ exerciseId: "bench", weightKg: 75, reps: 10, isPR: true, kind: "work" },
+	{ exerciseId: "squat", weightKg: 100, reps: 5, isPR: false, kind: "work" },
 ];
 
 describe("summarizeWorkout", () => {
@@ -50,5 +50,22 @@ describe("summarizeWorkout", () => {
 		const plain = sets.map((set) => ({ ...set, isPR: false }));
 
 		expect(summarizeWorkout({ ...at, sets: plain }).prs).toEqual([]);
+	});
+
+	it("ignores warm-up sets in every number", () => {
+		const warmup: SummarySet = {
+			exerciseId: "row",
+			weightKg: 20,
+			reps: 15,
+			isPR: false,
+			kind: "warmup",
+		};
+		const summary = summarizeWorkout({ ...at, sets: [warmup, ...sets] });
+
+		expect(summary).toMatchObject({
+			volumeKg: 2550,
+			setCount: 4,
+			exerciseCount: 2,
+		});
 	});
 });
