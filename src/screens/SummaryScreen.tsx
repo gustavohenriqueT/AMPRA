@@ -2,8 +2,14 @@ import { formatDuration } from "../domain/timer";
 import { useWorkoutStore } from "../state/workoutStore";
 
 const numberFormat = new Intl.NumberFormat("pt-BR");
+const displayFont = "var(--font-display)";
 const mutedStyle = { color: "var(--color-claro)", margin: 0 } as const;
-const bigNumber = { fontSize: 44, fontWeight: 700, lineHeight: 1 } as const;
+const bigNumber = {
+	fontFamily: displayFont,
+	fontSize: 52,
+	fontWeight: 700,
+	lineHeight: 1,
+} as const;
 const cardStyle = {
 	background: "var(--color-surface)",
 	border: "1px solid var(--color-border)",
@@ -38,11 +44,29 @@ export function SummaryScreen() {
 		<main style={{ padding: 24, display: "grid", gap: 16, maxWidth: 420 }}>
 			<header>
 				<p style={mutedStyle}>TREINO CONCLUÍDO</p>
-				<h1 style={{ margin: "6px 0 0" }}>{title}</h1>
+				<h1
+					style={{
+						fontFamily: displayFont,
+						fontSize: 44,
+						fontWeight: 800,
+						lineHeight: 1,
+						margin: "6px 0 0",
+					}}
+				>
+					{title}
+				</h1>
 			</header>
 
 			<section>
-				<p style={{ fontSize: 96, lineHeight: 1, margin: 0 }}>
+				<p
+					style={{
+						fontFamily: displayFont,
+						fontSize: 120,
+						fontWeight: 800,
+						lineHeight: 0.85,
+						margin: 0,
+					}}
+				>
 					{formatDuration(summary.durationMs)}
 				</p>
 				<p style={{ ...mutedStyle, marginTop: 8 }}>Duração do treino</p>
@@ -78,7 +102,16 @@ export function SummaryScreen() {
 				return (
 					<section key={pr.exerciseId} style={prCardStyle}>
 						<p style={{ margin: 0, fontWeight: 700 }}>NOVO PR</p>
-						<p style={{ margin: "4px 0", fontSize: 28 }}>{name}</p>
+						<p
+							style={{
+								fontFamily: displayFont,
+								fontSize: 30,
+								fontWeight: 700,
+								margin: "4px 0",
+							}}
+						>
+							{name}
+						</p>
 						<p style={{ margin: 0 }}>
 							{`${load} kg × ${pr.reps} · 1RM estimado ${estimate} kg`}
 						</p>
