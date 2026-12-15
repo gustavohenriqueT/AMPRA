@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { APP_NAME } from "./app/config";
+import { SummaryScreen } from "./screens/SummaryScreen";
 import { WorkoutScreen } from "./screens/WorkoutScreen";
 import { useWorkoutStore } from "./state/workoutStore";
 
@@ -8,6 +9,7 @@ function App() {
 	const loaded = useWorkoutStore((state) => state.loaded);
 	const load = useWorkoutStore((state) => state.load);
 	const start = useWorkoutStore((state) => state.start);
+	const finished = useWorkoutStore((state) => state.finished);
 
 	useEffect(() => {
 		load();
@@ -15,6 +17,10 @@ function App() {
 
 	if (!loaded) {
 		return null;
+	}
+
+	if (finished) {
+		return <SummaryScreen />;
 	}
 
 	if (active) {
