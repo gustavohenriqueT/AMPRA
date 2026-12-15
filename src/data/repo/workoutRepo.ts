@@ -26,9 +26,9 @@ export async function finishWorkout(id: string): Promise<void> {
 	await db.workouts.update(id, { endedAt: now, updatedAt: now });
 }
 
-type NewSet = Pick<
+export type NewSet = Pick<
 	WorkoutSet,
-	"workoutId" | "exerciseId" | "weightKg" | "reps"
+	"workoutId" | "exerciseId" | "weightKg" | "reps" | "isPR"
 >;
 
 export async function addSet(input: NewSet): Promise<WorkoutSet> {
@@ -42,7 +42,6 @@ export async function addSet(input: NewSet): Promise<WorkoutSet> {
 		id: crypto.randomUUID(),
 		order,
 		doneAt: now,
-		isPR: false,
 		updatedAt: now,
 	};
 	await db.sets.add(set);
