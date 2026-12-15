@@ -21,9 +21,10 @@ export function getActiveWorkout(): Promise<Workout | undefined> {
 		.first();
 }
 
-export async function finishWorkout(id: string): Promise<void> {
+export async function finishWorkout(id: string): Promise<number> {
 	const now = Date.now();
 	await db.workouts.update(id, { endedAt: now, updatedAt: now });
+	return now;
 }
 
 export type NewSet = Pick<
