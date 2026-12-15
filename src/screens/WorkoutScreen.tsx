@@ -3,6 +3,7 @@ import { elapsedMs, formatDuration } from "../domain/timer";
 import { useNow } from "../hooks/useNow";
 import { useWorkoutStore } from "../state/workoutStore";
 
+const mutedStyle = { color: "var(--color-claro)" } as const;
 const numberFormat = new Intl.NumberFormat("pt-BR");
 const fieldStyle = { display: "grid", gap: 4 } as const;
 const prStyle = { color: "var(--color-destaque)" } as const;
@@ -19,6 +20,7 @@ export function WorkoutScreen() {
 	const finish = useWorkoutStore((state) => state.finish);
 	const now = useNow();
 
+	const [warmup, setWarmup] = useState(false);
 	const [exerciseName, setExerciseName] = useState("");
 	const [weight, setWeight] = useState("");
 	const [reps, setReps] = useState("");
@@ -41,7 +43,10 @@ export function WorkoutScreen() {
 				exerciseName,
 				parseNumber(weight),
 				parseNumber(reps),
+				warmup ? "warmup" : "work",
 			);
+
+			setWarmup(false);
 			setError("");
 			setLastPR(result.isPR);
 		} catch {
@@ -95,6 +100,15 @@ export function WorkoutScreen() {
 					/>
 				</label>
 
+				<label style={{ display: "flex", alignItems: "center", gap: 8 }}>
+					<input
+						type="checkbox"
+						checked={warmup}
+						onChange={(event) => setWarmup(event.target.checked)}
+					/>
+					Série de aquecimento
+				</label>
+
 				<button type="submit" className="button">
 					Registrar série
 				</button>
@@ -112,6 +126,9 @@ export function WorkoutScreen() {
 						<li key={workoutSet.id}>
 							{`${name}: ${load} kg × ${workoutSet.reps}`}
 							{workoutSet.isPR ? <strong style={prStyle}> PR</strong> : null}
+							{workoutSet.kind === "warmup" ? (
+								<span style={mutedStyle}> aquecimento</span>
+							) : null}
 						</li>
 					);
 				})}

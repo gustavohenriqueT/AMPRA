@@ -10,6 +10,7 @@ import {
 import { seedExercises } from "../data/seed";
 import type { Exercise, Workout, WorkoutSet } from "../data/types";
 import { summarizeWorkout, type WorkoutSummary } from "../domain/summary";
+import type { SetKind } from "../domain/types";
 
 export type FinishedWorkout = {
 	title: string;
@@ -31,6 +32,7 @@ type WorkoutState = {
 		exerciseName: string,
 		weightKg: number,
 		reps: number,
+		kind: SetKind,
 	) => Promise<LogSetResult>;
 };
 
@@ -83,7 +85,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
 		set({ finished: undefined });
 	},
 
-	addSet: async (exerciseName, weightKg, reps) => {
+	addSet: async (exerciseName, weightKg, reps, kind) => {
 		const { active } = get();
 
 		if (!active) {
@@ -95,6 +97,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
 			exerciseName,
 			weightKg,
 			reps,
+			kind,
 		});
 
 		const [sets, exercises] = await Promise.all([
