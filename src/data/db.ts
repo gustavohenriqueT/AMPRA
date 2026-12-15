@@ -28,3 +28,14 @@ db.version(1).stores({
 db.version(2).stores({
 	goals: "id, effectiveFrom",
 });
+
+db.version(3)
+	.stores({})
+	.upgrade((tx) =>
+		tx
+			.table("sets")
+			.toCollection()
+			.modify((set) => {
+				set.kind = "work";
+			}),
+	);

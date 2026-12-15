@@ -29,7 +29,7 @@ export async function finishWorkout(id: string): Promise<number> {
 
 export type NewSet = Pick<
 	WorkoutSet,
-	"workoutId" | "exerciseId" | "weightKg" | "reps" | "isPR"
+	"workoutId" | "exerciseId" | "weightKg" | "reps" | "isPR" | "kind"
 >;
 
 export async function addSet(input: NewSet): Promise<WorkoutSet> {

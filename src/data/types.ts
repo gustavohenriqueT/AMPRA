@@ -1,3 +1,5 @@
+import type { SetKind } from "../domain/types";
+
 export type Workout = {
 	id: string;
 	title: string;
@@ -24,6 +26,7 @@ export type WorkoutSet = {
 	doneAt: number;
 	isPR: boolean;
 	updatedAt: number;
+	kind: SetKind;
 };
 
 export type PersonalRecord = {

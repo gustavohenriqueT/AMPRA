@@ -47,6 +47,32 @@ describe("logSet", () => {
 
 		await expect(logSet(input)).rejects.toThrow();
 	});
+
+	it("defaults to a work set", async () => {
+		const result = await logSet({ ...base, weightKg: 60, reps: 10 });
+
+		expect(result.set.kind).toBe("work");
+	});
+
+	it("never flags a warm-up as a PR and creates no record", async () => {
+		const input = { ...base, weightKg: 20, reps: 10, kind: "warmup" } as const;
+		const result = await logSet(input);
+
+		expect(result.isPR).toBe(false);
+		expect(result.set.kind).toBe("warmup");
+		expect(await db.records.count()).toBe(0);
+	});
+
+	it("does not let a warm-up become the PR baseline", async () => {
+		const warmup = { ...base, weightKg: 20, reps: 10, kind: "warmup" } as const;
+
+		await logSet(warmup);
+
+		const result = await logSet({ ...base, weightKg: 60, reps: 10 });
+
+		expect(result.isPR).toBe(false);
+		expect(await db.records.count()).toBe(1);
+	});
 });
 
 function logByName(exerciseName: string) {
