@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { APP_NAME } from "./app/config";
+import { HomeScreen } from "./screens/HomeScreen";
 import { SummaryScreen } from "./screens/SummaryScreen";
 import { WorkoutScreen } from "./screens/WorkoutScreen";
 import { useWorkoutStore } from "./state/workoutStore";
@@ -28,15 +28,8 @@ function App() {
 	}
 
 	return (
-		<main style={{ padding: 24 }}>
-			<h1 style={{ color: "var(--color-text)" }}>{APP_NAME}</h1>
-			<button
-				type="button"
-				className="button"
-				onClick={() => start("Treino de teste")}
-			>
-				Iniciar treino
-			</button>
+		<main>
+			<HomeScreen onStart={() => start("Treino de teste")} />
 		</main>
 	);
 }
