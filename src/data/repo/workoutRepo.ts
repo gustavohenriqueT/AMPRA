@@ -52,3 +52,11 @@ export async function addSet(input: NewSet): Promise<WorkoutSet> {
 export function listSets(workoutId: string): Promise<WorkoutSet[]> {
 	return db.sets.where("workoutId").equals(workoutId).sortBy("order");
 }
+
+export async function listFinishedWorkoutStarts(): Promise<number[]> {
+	const workouts = await db.workouts.toArray();
+
+	return workouts
+		.filter((workout) => typeof workout.endedAt === "number")
+		.map((workout) => workout.startedAt);
+}
