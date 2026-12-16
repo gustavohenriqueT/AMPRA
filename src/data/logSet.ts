@@ -1,5 +1,6 @@
 import { oneRepMax } from "../domain/oneRepMax";
 import { isPersonalRecord } from "../domain/records";
+import { isValidReps, isValidWeight } from "../domain/setLimits";
 import type { SetKind } from "../domain/types";
 import { db } from "./db";
 import { findOrCreateExercise } from "./repo/exerciseRepo";
@@ -41,6 +42,13 @@ function estimateOrThrow(weightKg: number, reps: number): number {
 }
 
 export async function logSet(input: LogSetInput): Promise<LogSetResult> {
+	if (!isValidWeight(input.weightKg)) {
+		throw new Error("Invalid weight");
+	}
+
+	if (!isValidReps(input.reps)) {
+		throw new Error("Invalid reps");
+	}
 	const kind = input.kind ?? "work";
 	const estimate = estimateOrThrow(input.weightKg, input.reps);
 

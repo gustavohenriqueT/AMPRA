@@ -1,5 +1,6 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
+import { MAX_REPS, MAX_WEIGHT_KG } from "../domain/setLimits";
 import { db } from "./db";
 import { logSet, logSetByName } from "./logSet";
 
@@ -72,6 +73,30 @@ describe("logSet", () => {
 
 		expect(result.isPR).toBe(false);
 		expect(await db.records.count()).toBe(1);
+	});
+	it("rejects reps above the limit and saves nothing", async () => {
+		const input = { ...base, weightKg: 70, reps: MAX_REPS + 1 };
+
+		await expect(logSet(input)).rejects.toThrow();
+		expect(await db.sets.count()).toBe(0);
+	});
+
+	it("rejects fractional reps", async () => {
+		const input = { ...base, weightKg: 70, reps: 10.5 };
+
+		await expect(logSet(input)).rejects.toThrow();
+	});
+
+	it("rejects an impossible load even for a warm-up", async () => {
+		const input = {
+			...base,
+			weightKg: MAX_WEIGHT_KG + 1,
+			reps: 10,
+			kind: "warmup",
+		} as const;
+
+		await expect(logSet(input)).rejects.toThrow();
+		expect(await db.sets.count()).toBe(0);
 	});
 });
 
