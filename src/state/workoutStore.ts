@@ -1,9 +1,10 @@
 import { create } from "zustand";
 import { type LogSetResult, logSetByName } from "../data/logSet";
-import { listExerciseSets, listExercises } from "../data/repo/exerciseRepo";
+import { listExercises } from "../data/repo/exerciseRepo";
 import {
 	finishWorkout,
 	getActiveWorkout,
+	listExerciseSets,
 	listSets,
 	startWorkout,
 } from "../data/repo/workoutRepo";

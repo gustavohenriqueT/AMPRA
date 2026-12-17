@@ -5,7 +5,7 @@ export type Workout = {
 	title: string;
 	startedAt: number;
 	endedAt?: number;
-	updatedAt: numbe;
+	updatedAt: number;
 	routineDayId?: string;
 };
 
