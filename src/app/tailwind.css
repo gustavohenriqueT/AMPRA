@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+    --color-principal: #2d7980;
+    --color-destaque: #f2d155;
+    --color-claro: #80c8cf;
+    --color-escuro: #112e31;
+    --color-surface: #1b393c;
+    --color-borda: #2a4f53;
+    --color-texto: #e6f4f5;
+
+    --font-display: "Barlow Condensed", sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
+}
