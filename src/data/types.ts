@@ -5,7 +5,8 @@ export type Workout = {
 	title: string;
 	startedAt: number;
 	endedAt?: number;
-	updatedAt: number;
+	updatedAt: numbe;
+	routineDayId?: string;
 };
 
 export type Exercise = {
@@ -48,5 +49,13 @@ export type Goal = {
 	id: string;
 	effectiveFrom: number;
 	weeklyGoal: number;
+	updatedAt: number;
+};
+
+export type RoutineDay = {
+	id: string;
+	name: string;
+	position: number;
+	exerciseIds: string[];
 	updatedAt: number;
 };

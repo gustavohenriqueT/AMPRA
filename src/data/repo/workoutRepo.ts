@@ -1,13 +1,17 @@
 import { db } from "../db";
 import type { Workout, WorkoutSet } from "../types";
 
-export async function startWorkout(title: string): Promise<Workout> {
+export async function startWorkout(
+	title: string,
+	routineDayId?: string,
+): Promise<Workout> {
 	const now = Date.now();
 	const workout: Workout = {
 		id: crypto.randomUUID(),
 		title,
 		startedAt: now,
 		updatedAt: now,
+		routineDayId,
 	};
 	await db.workouts.add(workout);
 	return workout;

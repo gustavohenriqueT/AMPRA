@@ -3,6 +3,7 @@ import type {
 	Exercise,
 	Goal,
 	PersonalRecord,
+	RoutineDay,
 	Unlocked,
 	Workout,
 	WorkoutSet,
@@ -15,6 +16,7 @@ export const db = new Dexie("ampra") as Dexie & {
 	records: EntityTable<PersonalRecord, "id">;
 	unlocked: EntityTable<Unlocked, "key">;
 	goals: EntityTable<Goal, "id">;
+	routineDays: EntityTable<RoutineDay, "id">;
 };
 
 db.version(1).stores({
@@ -39,3 +41,5 @@ db.version(3)
 				set.kind = "work";
 			}),
 	);
+
+db.version(4).stores({ routineDays: "id, position" });
