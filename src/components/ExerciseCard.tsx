@@ -230,12 +230,19 @@ export function ExerciseCard({
 					type="button"
 					aria-pressed={warmup}
 					onClick={() => setWarmup(!warmup)}
-					className={`ml-auto h-9 rounded-full border px-3 text-[13px] font-semibold ${
+					className={`ml-auto flex h-9 items-center gap-1.5 rounded-full border pl-1.5 pr-3 text-[13px] font-semibold ${
 						warmup
-							? "border-claro bg-escuro text-texto"
-							: "border-borda text-claro"
+							? "border-claro bg-claro text-escuro"
+							: "border-borda bg-escuro text-claro"
 					}`}
 				>
+					<span
+						className={`flex size-6 items-center justify-center rounded-full text-[11px] ${
+							warmup ? "bg-escuro text-claro" : "bg-surface"
+						}`}
+					>
+						A
+					</span>
 					Aquecimento
 				</button>
 			</div>
