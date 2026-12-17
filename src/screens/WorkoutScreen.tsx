@@ -1,36 +1,19 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { ExerciseCard } from "../components/ExerciseCard";
+import { ExercisePicker } from "../components/ExercisePicker";
 import { namesForIds } from "../domain/exerciseLines";
 import { normalizeName } from "../domain/exerciseName";
-import type { LastSession } from "../domain/lastSession";
 import { elapsedMs, formatDuration } from "../domain/timer";
+import type { SetKind } from "../domain/types";
+import { workingSets } from "../domain/workingSets";
+import {
+	type Entry,
+	nextExercise,
+	workoutExercises,
+} from "../domain/workoutPlan";
 import { useNow } from "../hooks/useNow";
 import { useRoutineStore } from "../state/routineStore";
 import { useWorkoutStore } from "../state/workoutStore";
-import { chipStyle } from "./styles";
-
-const mutedStyle = { color: "var(--color-claro)" } as const;
-const numberFormat = new Intl.NumberFormat("pt-BR");
-const dateFormat = new Intl.DateTimeFormat("pt-BR", {
-	day: "2-digit",
-	month: "2-digit",
-});
-const fieldStyle = { display: "grid", gap: 4 } as const;
-const prStyle = { color: "var(--color-destaque)" } as const;
-
-const RIR_OPTIONS = [
-	{ value: 0, label: "Falha" },
-	{ value: 1, label: "1" },
-	{ value: 2, label: "2" },
-	{ value: 3, label: "3+" },
-];
-
-function rirLabel(value: number): string | undefined {
-	return RIR_OPTIONS.find((option) => option.value === value)?.label;
-}
-
-function parseNumber(text: string): number {
-	return Number(text.trim().replace(",", "."));
-}
 
 export function WorkoutScreen() {
 	const active = useWorkoutStore((state) => state.active);
@@ -43,19 +26,28 @@ export function WorkoutScreen() {
 	const loadRoutine = useRoutineStore((state) => state.load);
 	const now = useNow();
 
-	const [warmup, setWarmup] = useState(false);
-	const [exerciseName, setExerciseName] = useState("");
-	const [weight, setWeight] = useState("");
-	const [reps, setReps] = useState("");
-	const [rir, setRir] = useState<number>();
-	const [lastPR, setLastPR] = useState(false);
-	const [error, setError] = useState("");
-	const [last, setLast] = useState<LastSession>();
+	const [added, setAdded] = useState<string[]>([]);
+	const [chosen, setChosen] = useState<string>();
+	const [picking, setPicking] = useState(false);
+	const [previous, setPrevious] = useState<Entry[]>([]);
 
-	const typedKey = normalizeName(exerciseName);
-	const exerciseId = exercises.find(
-		(exercise) => normalizeName(exercise.name) === typedKey,
-	)?.id;
+	const names = new Map(
+		exercises.map((exercise) => [exercise.id, exercise.name] as const),
+	);
+	const nameOf = (exerciseId: string) => names.get(exerciseId) ?? "";
+	const day = days.find((item) => item.id === active?.routineDayId);
+	const planned = day ? namesForIds(day.exerciseIds, exercises) : [];
+	const doneNames = sets.map((workoutSet) => nameOf(workoutSet.exerciseId));
+	const order = workoutExercises(planned, doneNames, added);
+	const doneKeys = new Set(doneNames.map((name) => normalizeName(name)));
+	const lastSetName =
+		sets.length > 0 ? doneNames[doneNames.length - 1] : undefined;
+	const current = chosen ?? lastSetName ?? order[0];
+	const currentKey = current === undefined ? "" : normalizeName(current);
+	const currentExercise = exercises.find(
+		(exercise) => normalizeName(exercise.name) === currentKey,
+	);
+	const currentId = currentExercise?.id;
 
 	useEffect(() => {
 		loadRoutine();
@@ -64,199 +56,134 @@ export function WorkoutScreen() {
 	useEffect(() => {
 		let cancelled = false;
 
-		if (exerciseId) {
-			lastSessionFor(exerciseId).then((result) => {
+		if (currentId) {
+			lastSessionFor(currentId).then((result) => {
 				if (!cancelled) {
-					setLast(result);
+					setPrevious(result?.sets ?? []);
 				}
 			});
 		} else {
-			setLast(undefined);
+			setPrevious([]);
 		}
 
 		return () => {
 			cancelled = true;
 		};
-	}, [exerciseId, lastSessionFor]);
+	}, [currentId, lastSessionFor]);
 
 	if (!active) {
 		return null;
 	}
 
-	const names = new Map(
-		exercises.map((exercise) => [exercise.id, exercise.name] as const),
+	const currentSets = sets.filter(
+		(workoutSet) => normalizeName(nameOf(workoutSet.exerciseId)) === currentKey,
 	);
-	const day = days.find((item) => item.id === active.routineDayId);
-	const todayNames = day ? namesForIds(day.exerciseIds, exercises) : [];
-	const doneKeys = new Set(
-		sets.map((workoutSet) =>
-			normalizeName(names.get(workoutSet.exerciseId) ?? ""),
-		),
+	const upNext = current ? nextExercise(order, current, doneKeys) : undefined;
+	const lastDoneAt = sets.reduce(
+		(latest, workoutSet) => Math.max(latest, workoutSet.doneAt),
+		0,
 	);
+	const rest =
+		sets.length > 0 ? formatDuration(elapsedMs(lastDoneAt, now)) : undefined;
+	const subtitle =
+		currentExercise && currentExercise.muscleGroup !== "Outros"
+			? currentExercise.muscleGroup
+			: undefined;
 
-	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-
-		try {
-			const result = await addSet(
-				exerciseName,
-				parseNumber(weight),
-				parseNumber(reps),
-				warmup ? "warmup" : "work",
-				rir,
-			);
-
-			setWarmup(false);
-			setRir(undefined);
-			setError("");
-			setLastPR(result.isPR);
-		} catch {
-			setLastPR(false);
-			setError("Informe o exercício, uma carga e repetições maiores que zero.");
+	async function register(weightKg: number, reps: number, kind: SetKind) {
+		if (current) {
+			await addSet(current, weightKg, reps, kind);
 		}
 	}
 
+	function pick(name: string) {
+		setAdded((list) => [...list, name]);
+		setChosen(name);
+		setPicking(false);
+	}
+
 	return (
-		<main style={{ padding: 24 }}>
-			<p style={{ color: "var(--color-claro)" }}>{active.title}</p>
-			<p style={{ fontSize: 48 }}>
-				{formatDuration(elapsedMs(active.startedAt, now))}
+		<main className="flex min-h-dvh flex-col gap-3.5 px-5 pb-6 pt-4 text-texto">
+			<p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-claro">
+				{active.title}
 			</p>
 
-			{todayNames.length > 0 ? (
-				<section style={{ margin: "0 0 16px", maxWidth: 360 }}>
-					<p style={{ ...mutedStyle, margin: "0 0 8px" }}>Exercícios de hoje</p>
-					<div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-						{todayNames.map((name) => {
-							const selected = normalizeName(name) === typedKey;
-							const done = doneKeys.has(normalizeName(name));
+			<div>
+				<p className="font-display text-[88px] font-extrabold leading-[0.9] tracking-tight">
+					{formatDuration(elapsedMs(active.startedAt, now))}
+				</p>
+				<p className="mt-2 text-[13px] text-claro">Tempo de treino</p>
+			</div>
 
-							return (
-								<button
-									key={name}
-									type="button"
-									aria-pressed={selected}
-									style={chipStyle(selected, done)}
-									onClick={() => setExerciseName(name)}
-								>
-									{done ? `✓ ${name}` : name}
-								</button>
-							);
-						})}
-					</div>
-				</section>
+			{current ? (
+				<div className="flex items-center gap-3">
+					{rest ? (
+						<span className="rounded-full border border-claro/50 bg-principal px-3.5 py-2 text-sm font-semibold text-white">
+							Descanso {rest}
+						</span>
+					) : null}
+					<span className="text-[13px] text-claro">
+						Série {workingSets(currentSets).length + 1}
+					</span>
+				</div>
 			) : null}
 
-			<form
-				onSubmit={handleSubmit}
-				style={{ display: "grid", gap: 12, maxWidth: 360 }}
-			>
-				<label style={fieldStyle}>
-					Exercício
-					<input
-						list="exercise-options"
-						autoComplete="off"
-						placeholder="Ex.: Supino reto (halteres)"
-						value={exerciseName}
-						onChange={(event) => setExerciseName(event.target.value)}
-					/>
-					<datalist id="exercise-options">
-						{exercises.map((exercise) => (
-							<option key={exercise.id} value={exercise.name} />
-						))}
-					</datalist>
-				</label>
-
-				{last ? (
-					<p style={{ ...mutedStyle, margin: 0 }}>
-						{`Última vez (${dateFormat.format(last.doneAt)}): ${numberFormat.format(last.topWeightKg)} kg × ${last.topReps} · ${last.setCount} ${last.setCount === 1 ? "série" : "séries"}`}
+			{current ? (
+				<ExerciseCard
+					key={currentKey}
+					name={current}
+					subtitle={subtitle}
+					sets={currentSets}
+					previous={previous}
+					onRegister={register}
+				/>
+			) : (
+				<section className="rounded-2xl border border-borda bg-surface p-6 text-center">
+					<p className="font-display text-3xl font-bold">
+						Qual exercício agora?
 					</p>
-				) : null}
+					<p className="mt-1 text-sm text-claro">
+						Escolha o primeiro exercício do treino.
+					</p>
+				</section>
+			)}
 
-				<label style={fieldStyle}>
-					Carga (kg)
-					<input
-						inputMode="decimal"
-						value={weight}
-						onChange={(event) => setWeight(event.target.value)}
-					/>
-				</label>
-
-				<label style={fieldStyle}>
-					Repetições
-					<input
-						inputMode="numeric"
-						value={reps}
-						onChange={(event) => setReps(event.target.value)}
-					/>
-				</label>
-
-				<fieldset style={{ ...fieldStyle, border: 0, padding: 0, margin: 0 }}>
-					<legend style={{ padding: 0 }}>RIR (opcional)</legend>
-					<div style={{ display: "flex", gap: 8, margin: "4px 0" }}>
-						{RIR_OPTIONS.map((option) => (
-							<button
-								key={option.value}
-								type="button"
-								aria-pressed={rir === option.value}
-								style={chipStyle(rir === option.value, false)}
-								onClick={() =>
-									setRir(rir === option.value ? undefined : option.value)
-								}
-							>
-								{option.label}
-							</button>
-						))}
-					</div>
-					<span style={mutedStyle}>
-						Quantas repetições ainda sobravam. Toque de novo para limpar.
+			{upNext ? (
+				<button
+					type="button"
+					onClick={() => setChosen(upNext)}
+					className="flex items-baseline gap-2.5 px-1 text-left"
+				>
+					<span className="text-xs font-semibold tracking-widest text-claro">
+						A SEGUIR
 					</span>
-				</fieldset>
-
-				<label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-					<input
-						type="checkbox"
-						checked={warmup}
-						onChange={(event) => setWarmup(event.target.checked)}
-					/>
-					Série de aquecimento
-				</label>
-
-				<button type="submit" className="button">
-					Registrar série
+					<span className="text-[15px] font-medium">{upNext}</span>
 				</button>
-			</form>
-
-			{lastPR ? <p style={prStyle}>Novo PR!</p> : null}
-			{error ? <p role="alert">{error}</p> : null}
-
-			<ol>
-				{sets.map((workoutSet) => {
-					const name = names.get(workoutSet.exerciseId) ?? "Exercício";
-					const load = numberFormat.format(workoutSet.weightKg);
-
-					return (
-						<li key={workoutSet.id}>
-							{`${name}: ${load} kg × ${workoutSet.reps}`}
-							{workoutSet.isPR ? <strong style={prStyle}> PR</strong> : null}
-							{workoutSet.kind === "warmup" ? (
-								<span style={mutedStyle}> aquecimento</span>
-							) : null}
-							{workoutSet.rir !== undefined ? (
-								<span style={mutedStyle}> RIR {rirLabel(workoutSet.rir)}</span>
-							) : null}
-						</li>
-					);
-				})}
-			</ol>
+			) : null}
 
 			<button
 				type="button"
-				className="button button-secondary"
+				onClick={() => setPicking(true)}
+				className="h-11 rounded-[10px] border border-dashed border-borda text-sm font-medium text-claro"
+			>
+				{current ? "+ Exercício" : "Escolher exercício"}
+			</button>
+
+			<button
+				type="button"
 				onClick={finish}
+				className="mt-auto h-[54px] rounded-[14px] border border-claro/50 bg-principal text-base font-semibold text-white active:scale-[0.98]"
 			>
 				Finalizar treino
 			</button>
+
+			{picking ? (
+				<ExercisePicker
+					exercises={exercises}
+					onPick={pick}
+					onClose={() => setPicking(false)}
+				/>
+			) : null}
 		</main>
 	);
 }
