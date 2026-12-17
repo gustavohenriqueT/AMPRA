@@ -12,3 +12,20 @@ export const titleStyle = {
 	fontSize: 32,
 	margin: 0,
 } as const;
+
+export function chipStyle(selected: boolean, done: boolean) {
+	return {
+		font: "inherit",
+		padding: "8px 14px",
+		borderRadius: 999,
+		cursor: "pointer",
+		color: "var(--color-text, #E6F4F5)",
+		background: selected ? "var(--color-principal, #2D7980)" : "transparent",
+		border: `1px solid ${
+			selected
+				? "var(--color-principal, #2D7980)"
+				: "var(--color-border, #2A4F53)"
+		}`,
+		opacity: done && !selected ? 0.6 : 1,
+	} as const;
+}
