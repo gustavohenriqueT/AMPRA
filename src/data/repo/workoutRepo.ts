@@ -69,3 +69,7 @@ export async function listFinishedWorkoutStarts(): Promise<number[]> {
 export function listRoutineWorkouts(): Promise<RoutineWorkout[]> {
 	return db.workouts.toArray();
 }
+
+export function listExerciseSets(exerciseId: string): Promise<WorkoutSet[]> {
+	return db.sets.filter((set) => set.exerciseId === exerciseId).toArray();
+}

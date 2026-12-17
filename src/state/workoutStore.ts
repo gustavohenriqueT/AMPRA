@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { type LogSetResult, logSetByName } from "../data/logSet";
-import { listExercises } from "../data/repo/exerciseRepo";
+import { listExerciseSets, listExercises } from "../data/repo/exerciseRepo";
 import {
 	finishWorkout,
 	getActiveWorkout,
@@ -9,6 +9,7 @@ import {
 } from "../data/repo/workoutRepo";
 import { seedExercises } from "../data/seed";
 import type { Exercise, Workout, WorkoutSet } from "../data/types";
+import { type LastSession, lastSession } from "../domain/lastSession";
 import { summarizeWorkout, type WorkoutSummary } from "../domain/summary";
 import type { SetKind } from "../domain/types";
 
@@ -28,6 +29,7 @@ type WorkoutState = {
 	start: (title: string, routineDayId?: string) => Promise<void>;
 	finish: () => Promise<void>;
 	dismissSummary: () => void;
+	lastSessionFor: (exerciseId: string) => Promise<LastSession | undefined>;
 	addSet: (
 		exerciseName: string,
 		weightKg: number,
@@ -80,6 +82,18 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
 			sets: [],
 			finished: { title: active.title, endedAt, summary },
 		});
+	},
+
+	lastSessionFor: async (exerciseId) => {
+		const { active } = get();
+
+		if (!active) {
+			return undefined;
+		}
+
+		const history = await listExerciseSets(exerciseId);
+
+		return lastSession(history, exerciseId, active.id);
 	},
 
 	dismissSummary: () => {
