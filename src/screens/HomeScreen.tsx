@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { namesForIds } from "../domain/exerciseLines";
+import { APP_NAME } from "../app/config";
+import { Logo } from "../components/Logo";
+import { shortDateLabel } from "../domain/dateLabel";
 import { goalForWeek } from "../domain/goals";
 import { nextRoutineDay } from "../domain/routine";
 import { currentStreak } from "../domain/streak";
@@ -8,8 +10,15 @@ import { startOfWeek } from "../domain/weeks";
 import { useHomeStore } from "../state/homeStore";
 import { useRoutineStore } from "../state/routineStore";
 import { GoalPicker } from "./GoalPicker";
-import { RoutineScreen } from "./RoutineScreen";
-import { cardStyle, mutedStyle, titleStyle } from "./styles";
+
+const CARD = "rounded-2xl border border-borda bg-surface p-4";
+const LABEL = "text-xs font-semibold tracking-[0.14em] text-claro";
+const LINK = "h-10 px-1 text-sm font-medium text-claro";
+
+const FLAME =
+	"M183.89,153.34a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68ZM216,144a88,88,0,0,1-176,0c0-27.92,11-56.47,32.66-84.85a8,8,0,0,1,11.93-.89l24.12,23.41,22-60.41a8,8,0,0,1,12.63-3.41C165.21,36,216,84.55,216,144Zm-16,0c0-46.09-35.79-85.92-58.21-106.33L119.52,98.74a8,8,0,0,1-13.09,3L80.06,76.16C64.09,99.21,56,122,56,144a72,72,0,0,0,144,0Z";
+const PLAY =
+	"M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z";
 
 const DAYS = [
 	{ short: "S", name: "segunda" },
@@ -21,40 +30,63 @@ const DAYS = [
 	{ short: "D", name: "domingo" },
 ];
 
-const bigNumberStyle = {
-	fontFamily: "var(--font-display)",
-	fontSize: 64,
-	lineHeight: 1,
-	margin: "4px 0 0",
-} as const;
+function dayClass(done: boolean, today: boolean): string {
+	if (done) {
+		return "bg-claro text-escuro";
+	}
 
-function dotStyle(done: boolean, isToday: boolean) {
-	return {
-		width: 32,
-		height: 32,
-		borderRadius: "50%",
-		background: done ? "var(--color-principal, #2D7980)" : "transparent",
-		border: `2px solid ${
-			isToday ? "var(--color-claro, #80C8CF)" : "var(--color-border, #2A4F53)"
-		}`,
-	} as const;
+	if (today) {
+		return "border-2 border-claro";
+	}
+
+	return "bg-borda";
+}
+
+function CheckIcon() {
+	return (
+		<svg
+			width="14"
+			height="14"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="3.5"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			aria-hidden="true"
+		>
+			<path d="M5 12l5 5 9-10" />
+		</svg>
+	);
+}
+
+function PathIcon({ path, size }: { path: string; size: number }) {
+	return (
+		<svg
+			width={size}
+			height={size}
+			viewBox="0 0 256 256"
+			fill="currentColor"
+			aria-hidden="true"
+		>
+			<path d={path} />
+		</svg>
+	);
 }
 
 type Props = {
 	onStart: (title: string, routineDayId?: string) => void;
+	onOpenRoutine: () => void;
 };
 
-export function HomeScreen({ onStart }: Props) {
+export function HomeScreen({ onStart, onOpenRoutine }: Props) {
 	const { goalHistory, workoutStarts, loaded, load, chooseGoal } =
 		useHomeStore();
 	const days = useRoutineStore((state) => state.days);
-	const exercises = useRoutineStore((state) => state.exercises);
 	const lastDoneDayId = useRoutineStore((state) => state.lastDoneDayId);
 	const routineLoaded = useRoutineStore((state) => state.loaded);
 	const loadRoutine = useRoutineStore((state) => state.load);
 
-	const [editingGoal, setEditingGoal] = useState(false);
-	const [screen, setScreen] = useState<"home" | "routine">("home");
 	const [chosenDayId, setChosenDayId] = useState<string>();
 	const [choosing, setChoosing] = useState(false);
 
@@ -67,22 +99,15 @@ export function HomeScreen({ onStart }: Props) {
 		return null;
 	}
 
-	if (screen === "routine") {
-		return <RoutineScreen onBack={() => setScreen("home")} />;
-	}
-
 	const now = Date.now();
 	const goal = goalForWeek(goalHistory, startOfWeek(now));
 
-	if (goal === 0 || editingGoal) {
+	if (goal === 0) {
 		return (
 			<GoalPicker
-				initial={goal > 0 ? goal : undefined}
 				onConfirm={async (weeklyGoal) => {
 					await chooseGoal(weeklyGoal);
-					setEditingGoal(false);
 				}}
-				onCancel={goal > 0 ? () => setEditingGoal(false) : undefined}
 			/>
 		);
 	}
@@ -93,134 +118,163 @@ export function HomeScreen({ onStart }: Props) {
 		now,
 	);
 	const progress = weekProgress(workoutStarts, now);
+	const remaining = Math.max(goal - progress.count, 0);
 	const planned =
 		days.find((day) => day.id === chosenDayId) ??
 		nextRoutineDay(days, lastDoneDayId);
+	const exerciseCount = planned?.exerciseIds.length ?? 0;
+
+	const freeWorkout = (
+		<button
+			type="button"
+			className={LINK}
+			onClick={() => onStart("Treino livre")}
+		>
+			Treino livre
+		</button>
+	);
 
 	return (
-		<div style={{ padding: 24, display: "grid", gap: 16 }}>
-			<section style={cardStyle}>
-				<p style={mutedStyle}>Sequência</p>
-				<p style={bigNumberStyle}>
-					{streak}{" "}
-					<span style={{ ...mutedStyle, fontSize: 20 }}>
-						{streak === 1 ? "semana" : "semanas"}
+		<div className="flex flex-col gap-3.5 px-5 pb-6 pt-4 text-texto">
+			<header className="flex items-center justify-between">
+				<div className="flex items-center gap-2">
+					<Logo />
+					<span className="font-display text-lg font-bold uppercase tracking-[0.22em]">
+						{APP_NAME}
 					</span>
-				</p>
+				</div>
+				<span className="text-xs font-semibold tracking-[0.14em] text-claro">
+					{shortDateLabel(now)}
+				</span>
+			</header>
 
-				<div
-					style={{
-						display: "flex",
-						justifyContent: "space-between",
-						margin: "20px 0 16px",
-					}}
-				>
+			<h1 className="mt-1.5 font-display text-[44px] font-extrabold leading-none">
+				Pronto para treinar?
+			</h1>
+
+			<section className={CARD}>
+				<div className="flex items-center justify-between">
+					<div className="flex items-center gap-2.5">
+						<div className="flex size-8 items-center justify-center rounded-[10px] border border-borda bg-escuro text-destaque">
+							<PathIcon path={FLAME} size={18} />
+						</div>
+						<p className="text-[13px] text-claro">Streak semanal</p>
+					</div>
+					<p className="flex items-baseline gap-1.5">
+						<span className="font-display text-[44px] font-extrabold leading-none text-destaque">
+							{streak}
+						</span>
+						<span className="text-sm font-medium text-claro">
+							{streak === 1 ? "semana" : "semanas"}
+						</span>
+					</p>
+				</div>
+
+				<div className="mt-3.5 flex justify-between">
 					{DAYS.map((day, index) => {
 						const done = progress.days[index] === true;
+						const today = index === progress.todayIndex;
 
 						return (
 							<div
 								key={day.name}
-								style={{ display: "grid", justifyItems: "center", gap: 6 }}
+								className="flex flex-col items-center gap-1.5"
 							>
 								<div
 									role="img"
 									aria-label={`${day.name}: ${done ? "treinou" : "sem treino"}`}
-									style={dotStyle(done, index === progress.todayIndex)}
-								/>
-								<span style={mutedStyle}>{day.short}</span>
+									className={`flex size-[34px] items-center justify-center rounded-full ${dayClass(done, today)}`}
+								>
+									{done ? <CheckIcon /> : null}
+								</div>
+								<span className="text-xs text-claro">{day.short}</span>
 							</div>
 						);
 					})}
 				</div>
 
-				<p style={{ margin: 0 }}>
-					{progress.count} de {goal} {goal === 1 ? "treino" : "treinos"} nesta
-					semana
+				<p className="mt-3.5 text-[13px] text-claro">
+					{progress.count} de {goal} {goal === 1 ? "treino" : "treinos"} esta
+					semana ·{" "}
+					{remaining > 0
+						? `falta ${remaining} para bater a meta`
+						: "meta da semana batida"}
 				</p>
 			</section>
 
-			<section style={{ ...cardStyle, display: "grid", gap: 12 }}>
+			<section className={CARD}>
 				{planned ? (
 					<>
-						<p style={mutedStyle}>Treino de hoje</p>
-						<h2 style={titleStyle}>{planned.name}</h2>
-						<p style={mutedStyle}>
-							{namesForIds(planned.exerciseIds, exercises).join(", ")}
+						<p className={LABEL}>TREINO DE HOJE</p>
+						<h2 className="mt-1.5 font-display text-[32px] font-bold leading-[1.1]">
+							{planned.name}
+						</h2>
+						<p className="mt-1 text-sm text-claro">
+							{exerciseCount} {exerciseCount === 1 ? "exercício" : "exercícios"}
 						</p>
 						<button
 							type="button"
-							className="button"
 							onClick={() => onStart(planned.name, planned.id)}
+							className="mt-3.5 flex h-[54px] w-full items-center justify-center gap-2 rounded-[14px] border border-claro/50 bg-principal text-base font-semibold text-white active:scale-[0.98]"
 						>
+							<PathIcon path={PLAY} size={18} />
 							Iniciar treino
 						</button>
-						{days.length > 1 ? (
-							<button
-								type="button"
-								className="button button-secondary"
-								onClick={() => setChoosing(!choosing)}
-							>
-								Escolher outro dia
-							</button>
-						) : null}
-						{choosing
-							? days.map((day) => (
+						<div className="mt-2 flex justify-center gap-6">
+							{days.length > 1 ? (
+								<button
+									type="button"
+									aria-expanded={choosing}
+									className={LINK}
+									onClick={() => setChoosing(!choosing)}
+								>
+									Escolher outro dia
+								</button>
+							) : null}
+							{freeWorkout}
+						</div>
+						{choosing ? (
+							<div className="mt-2 flex flex-wrap justify-center gap-2">
+								{days.map((day) => (
 									<button
 										key={day.id}
 										type="button"
-										className="button button-secondary"
 										aria-pressed={day.id === planned.id}
 										onClick={() => {
 											setChosenDayId(day.id);
 											setChoosing(false);
 										}}
+										className={`h-9 rounded-full border px-3.5 text-sm font-semibold ${
+											day.id === planned.id
+												? "border-principal bg-principal text-white"
+												: "border-borda bg-escuro text-claro"
+										}`}
 									>
 										{day.name}
 									</button>
-								))
-							: null}
+								))}
+							</div>
+						) : null}
 					</>
 				) : (
 					<>
-						<h2 style={titleStyle}>Monte sua ficha</h2>
-						<p style={mutedStyle}>
+						<h2 className="font-display text-[32px] font-bold leading-[1.1]">
+							Monte sua ficha
+						</h2>
+						<p className="mt-1 text-sm text-claro">
 							Cadastre os dias do seu treino e o app sugere qual é o de hoje.
 						</p>
 						<button
 							type="button"
-							className="button"
-							onClick={() => setScreen("routine")}
+							onClick={onOpenRoutine}
+							className="mt-3.5 h-[54px] w-full rounded-[14px] border border-claro/50 bg-principal text-base font-semibold text-white active:scale-[0.98]"
 						>
 							Criar ficha
 						</button>
+						<div className="mt-2 flex justify-center">{freeWorkout}</div>
 					</>
 				)}
 			</section>
-
-			<button
-				type="button"
-				className="button button-secondary"
-				onClick={() => onStart("Treino livre")}
-			>
-				Treino livre
-			</button>
-			{days.length > 0 ? (
-				<button
-					type="button"
-					className="button button-secondary"
-					onClick={() => setScreen("routine")}
-				>
-					Editar ficha
-				</button>
-			) : null}
-			<button
-				type="button"
-				className="button button-secondary"
-				onClick={() => setEditingGoal(true)}
-			>
-				Alterar meta semanal
-			</button>
 		</div>
 	);
 }
