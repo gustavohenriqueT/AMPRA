@@ -35,7 +35,17 @@ export async function updateRoutineDay(
 	id: string,
 	changes: Partial<NewRoutineDay>,
 ): Promise<void> {
-	await db.routineDays.update(id, { ...changes, updatedAt: Date.now() });
+	const next: Partial<RoutineDay> = { ...changes, updatedAt: Date.now() };
+
+	if (changes.name !== undefined) {
+		next.name = cleanName(changes.name);
+
+		if (next.name === "") {
+			throw new Error("Day name is required");
+		}
+	}
+
+	await db.routineDays.update(id, next);
 }
 
 export async function removeRoutineDay(id: string): Promise<void> {

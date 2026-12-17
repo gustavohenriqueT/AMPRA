@@ -5,6 +5,7 @@ import {
 	addRoutineDay,
 	listRoutineDays,
 	removeRoutineDay,
+	updateRoutineDay,
 } from "./routineRepo";
 import { startWorkout } from "./workoutRepo";
 
@@ -46,6 +47,17 @@ describe("routine days", () => {
 		const days = await listRoutineDays();
 
 		expect(days.map((day) => day.name)).toEqual(["B", "C"]);
+	});
+
+	it("cleans the name on update and rejects an empty one", async () => {
+		const day = await addRoutineDay({ name: "A", exerciseIds: [] });
+
+		await updateRoutineDay(day.id, { name: "  Pernas   2 " });
+		await expect(updateRoutineDay(day.id, { name: " " })).rejects.toThrow();
+
+		const [saved] = await listRoutineDays();
+
+		expect(saved?.name).toBe("Pernas 2");
 	});
 });
 

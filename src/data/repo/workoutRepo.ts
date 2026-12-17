@@ -1,3 +1,4 @@
+import type { RoutineWorkout } from "../../domain/routine";
 import { db } from "../db";
 import type { Workout, WorkoutSet } from "../types";
 
@@ -63,4 +64,8 @@ export async function listFinishedWorkoutStarts(): Promise<number[]> {
 	return workouts
 		.filter((workout) => typeof workout.endedAt === "number")
 		.map((workout) => workout.startedAt);
+}
+
+export function listRoutineWorkouts(): Promise<RoutineWorkout[]> {
+	return db.workouts.toArray();
 }
