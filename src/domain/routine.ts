@@ -14,3 +14,23 @@ export function nextRoutineDay<T extends { id: string }>(
 
 	return days[(lastIndex + 1) % days.length];
 }
+
+export type RoutineWorkout = {
+	startedAt: number;
+	endedAt?: number | null;
+	routineDayId?: string;
+};
+
+export function lastDoneRoutineDayId(
+	workouts: RoutineWorkout[],
+): string | undefined {
+	const [latest] = workouts
+		.filter(
+			(workout) =>
+				typeof workout.endedAt === "number" &&
+				workout.routineDayId !== undefined,
+		)
+		.sort((a, b) => b.startedAt - a.startedAt);
+
+	return latest?.routineDayId;
+}
