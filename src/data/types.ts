@@ -28,6 +28,7 @@ export type WorkoutSet = {
 	isPR: boolean;
 	updatedAt: number;
 	kind: SetKind;
+	rir?: number;
 };
 
 export type PersonalRecord = {

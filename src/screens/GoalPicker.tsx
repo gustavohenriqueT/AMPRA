@@ -47,7 +47,9 @@ export function GoalPicker({
 					<button
 						key={option}
 						type="button"
-						className={option === selected ? "button" : "button button-secondary"}
+						className={
+							option === selected ? "button" : "button button-secondary"
+						}
 						aria-pressed={option === selected}
 						style={{
 							padding: 0,
@@ -70,7 +72,11 @@ export function GoalPicker({
 			</button>
 
 			{onCancel ? (
-				<button type="button" className="button button-secondary" onClick={onCancel}>
+				<button
+					type="button"
+					className="button button-secondary"
+					onClick={onCancel}
+				>
 					Cancelar
 				</button>
 			) : null}

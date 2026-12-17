@@ -98,6 +98,19 @@ describe("logSet", () => {
 		await expect(logSet(input)).rejects.toThrow();
 		expect(await db.sets.count()).toBe(0);
 	});
+
+	it("stores the RIR when informed", async () => {
+		const result = await logSet({ ...base, weightKg: 60, reps: 10, rir: 2 });
+
+		expect(result.set.rir).toBe(2);
+	});
+
+	it("rejects an invalid RIR and saves nothing", async () => {
+		const input = { ...base, weightKg: 60, reps: 10, rir: 5 };
+
+		await expect(logSet(input)).rejects.toThrow();
+		expect(await db.sets.count()).toBe(0);
+	});
 });
 
 function logByName(exerciseName: string) {

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
 	isValidReps,
+	isValidRir,
 	isValidWeight,
 	MAX_REPS,
+	MAX_RIR,
 	MAX_WEIGHT_KG,
 	MIN_REPS,
+	MIN_RIR,
 } from "./setLimits";
 
 describe("isValidWeight", () => {
@@ -29,5 +32,16 @@ describe("isValidReps", () => {
 
 	it.each([0, -1, 1.5, Number.NaN, MAX_REPS + 1])("rejects %s", (value) => {
 		expect(isValidReps(value)).toBe(false);
+	});
+});
+
+describe("isValidRir", () => {
+	it("accepts whole numbers from the minimum to the maximum", () => {
+		expect(isValidRir(MIN_RIR)).toBe(true);
+		expect(isValidRir(MAX_RIR)).toBe(true);
+	});
+
+	it.each([-1, MAX_RIR + 1, 1.5, Number.NaN])("rejects %s", (value) => {
+		expect(isValidRir(value)).toBe(false);
 	});
 });

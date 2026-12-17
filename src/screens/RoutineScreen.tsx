@@ -92,7 +92,11 @@ export function RoutineScreen({ onBack }: Props) {
 			>
 				Adicionar dia
 			</button>
-			<button type="button" className="button button-secondary" onClick={onBack}>
+			<button
+				type="button"
+				className="button button-secondary"
+				onClick={onBack}
+			>
 				Voltar
 			</button>
 		</div>

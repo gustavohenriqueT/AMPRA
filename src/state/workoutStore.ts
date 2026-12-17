@@ -33,6 +33,7 @@ type WorkoutState = {
 		weightKg: number,
 		reps: number,
 		kind: SetKind,
+		rir?: number,
 	) => Promise<LogSetResult>;
 };
 
@@ -85,7 +86,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
 		set({ finished: undefined });
 	},
 
-	addSet: async (exerciseName, weightKg, reps, kind) => {
+	addSet: async (exerciseName, weightKg, reps, kind, rir) => {
 		const { active } = get();
 
 		if (!active) {
@@ -98,6 +99,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
 			weightKg,
 			reps,
 			kind,
+			rir,
 		});
 
 		const [sets, exercises] = await Promise.all([

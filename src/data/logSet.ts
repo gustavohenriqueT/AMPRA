@@ -1,6 +1,6 @@
 import { oneRepMax } from "../domain/oneRepMax";
 import { isPersonalRecord } from "../domain/records";
-import { isValidReps, isValidWeight } from "../domain/setLimits";
+import { isValidReps, isValidRir, isValidWeight } from "../domain/setLimits";
 import type { SetKind } from "../domain/types";
 import { db } from "./db";
 import { findOrCreateExercise } from "./repo/exerciseRepo";
@@ -49,6 +49,11 @@ export async function logSet(input: LogSetInput): Promise<LogSetResult> {
 	if (!isValidReps(input.reps)) {
 		throw new Error("Invalid reps");
 	}
+
+	if (input.rir !== undefined && !isValidRir(input.rir)) {
+		throw new Error("Invalid RIR");
+	}
+
 	const kind = input.kind ?? "work";
 	const estimate = estimateOrThrow(input.weightKg, input.reps);
 
@@ -93,6 +98,7 @@ export async function logSetByName(
 			weightKg: input.weightKg,
 			reps: input.reps,
 			kind: input.kind,
+			rir: input.rir,
 		});
 	});
 }
