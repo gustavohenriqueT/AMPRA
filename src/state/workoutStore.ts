@@ -25,7 +25,7 @@ type WorkoutState = {
 	finished: FinishedWorkout | undefined;
 	loaded: boolean;
 	load: () => Promise<void>;
-	start: (title: string) => Promise<void>;
+	start: (title: string, routineDayId?: string) => Promise<void>;
 	finish: () => Promise<void>;
 	dismissSummary: () => void;
 	addSet: (
@@ -55,8 +55,8 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
 		set({ active, sets, exercises, loaded: true });
 	},
 
-	start: async (title) => {
-		await startWorkout(title);
+	start: async (title, routineDayId) => {
+		await startWorkout(title, routineDayId);
 		set({ active: await getActiveWorkout(), sets: [] });
 	},
 

@@ -29,7 +29,7 @@ function App() {
 
 	return (
 		<main>
-			<HomeScreen onStart={() => start("Treino de teste")} />
+			<HomeScreen onStart={start} />
 		</main>
 	);
 }
