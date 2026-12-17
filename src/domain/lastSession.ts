@@ -1,4 +1,3 @@
-import { oneRepMax } from "./oneRepMax";
 import type { SetKind } from "./types";
 import { workingSets } from "./workingSets";
 
@@ -13,9 +12,7 @@ export type HistorySet = {
 
 export type LastSession = {
 	doneAt: number;
-	topWeightKg: number;
-	topReps: number;
-	setCount: number;
+	sets: { weightKg: number; reps: number }[];
 };
 
 export function lastSession(
@@ -33,17 +30,12 @@ export function lastSession(
 		return undefined;
 	}
 
-	const session = past.filter((set) => set.workoutId === latest.workoutId);
-	const top = session.reduce((best, set) =>
-		oneRepMax(set.weightKg, set.reps) > oneRepMax(best.weightKg, best.reps)
-			? set
-			: best,
-	);
+	const session = past
+		.filter((set) => set.workoutId === latest.workoutId)
+		.sort((a, b) => a.doneAt - b.doneAt);
 
 	return {
 		doneAt: latest.doneAt,
-		topWeightKg: top.weightKg,
-		topReps: top.reps,
-		setCount: session.length,
+		sets: session.map(({ weightKg, reps }) => ({ weightKg, reps })),
 	};
 }

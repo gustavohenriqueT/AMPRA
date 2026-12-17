@@ -28,19 +28,21 @@ describe("lastSession", () => {
 		expect(lastSession(sets, "bench", "now")).toBeUndefined();
 	});
 
-	it("reports the top set and size of the most recent workout", () => {
+	it("returns the sets of the most recent workout in the order done", () => {
 		const sets = [
 			make({ workoutId: "old", weightKg: 90, reps: 10, doneAt: 100 }),
-			make({ workoutId: "recent", weightKg: 40, reps: 10, doneAt: 200 }),
 			make({ workoutId: "recent", weightKg: 70, reps: 8, doneAt: 210 }),
+			make({ workoutId: "recent", weightKg: 40, reps: 10, doneAt: 200 }),
 			make({ workoutId: "recent", weightKg: 50, reps: 10, doneAt: 220 }),
 		];
 
 		expect(lastSession(sets, "bench", "now")).toEqual({
 			doneAt: 220,
-			topWeightKg: 70,
-			topReps: 8,
-			setCount: 3,
+			sets: [
+				{ weightKg: 40, reps: 10 },
+				{ weightKg: 70, reps: 8 },
+				{ weightKg: 50, reps: 10 },
+			],
 		});
 	});
 });
