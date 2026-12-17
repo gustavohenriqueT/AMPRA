@@ -70,14 +70,14 @@ export function RoutineScreen({ onBack }: Props) {
 					</p>
 					<button
 						type="button"
-						className="button-secondary"
+						className="button button-secondary"
 						onClick={() => setEditing(day)}
 					>
 						Editar
 					</button>
 					<button
 						type="button"
-						className="button-secondary"
+						className="button button-secondary"
 						onClick={() => handleRemove(day)}
 					>
 						Excluir
@@ -92,7 +92,7 @@ export function RoutineScreen({ onBack }: Props) {
 			>
 				Adicionar dia
 			</button>
-			<button type="button" className="button-secondary" onClick={onBack}>
+			<button type="button" className="button button-secondary" onClick={onBack}>
 				Voltar
 			</button>
 		</div>

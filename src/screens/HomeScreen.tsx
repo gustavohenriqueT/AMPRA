@@ -158,7 +158,7 @@ export function HomeScreen({ onStart }: Props) {
 						{days.length > 1 ? (
 							<button
 								type="button"
-								className="button-secondary"
+								className="button button-secondary"
 								onClick={() => setChoosing(!choosing)}
 							>
 								Escolher outro dia
@@ -169,7 +169,7 @@ export function HomeScreen({ onStart }: Props) {
 									<button
 										key={day.id}
 										type="button"
-										className="button-secondary"
+										className="button button-secondary"
 										aria-pressed={day.id === planned.id}
 										onClick={() => {
 											setChosenDayId(day.id);
@@ -200,7 +200,7 @@ export function HomeScreen({ onStart }: Props) {
 
 			<button
 				type="button"
-				className="button-secondary"
+				className="button button-secondary"
 				onClick={() => onStart("Treino livre")}
 			>
 				Treino livre
@@ -208,7 +208,7 @@ export function HomeScreen({ onStart }: Props) {
 			{days.length > 0 ? (
 				<button
 					type="button"
-					className="button-secondary"
+					className="button button-secondary"
 					onClick={() => setScreen("routine")}
 				>
 					Editar ficha
@@ -216,7 +216,7 @@ export function HomeScreen({ onStart }: Props) {
 			) : null}
 			<button
 				type="button"
-				className="button-secondary"
+				className="button button-secondary"
 				onClick={() => setEditingGoal(true)}
 			>
 				Alterar meta semanal

@@ -86,7 +86,7 @@ export function RoutineDayForm({
 			<button type="submit" className="button">
 				Salvar dia
 			</button>
-			<button type="button" className="button-secondary" onClick={onCancel}>
+			<button type="button" className="button button-secondary" onClick={onCancel}>
 				Cancelar
 			</button>
 		</form>
