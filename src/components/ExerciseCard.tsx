@@ -6,6 +6,7 @@ import { draftEntry, type Entry } from "../domain/workoutPlan";
 
 const numberFormat = new Intl.NumberFormat("pt-BR");
 
+const RIR_OPTIONS = [0, 1, 2, 3];
 const ROW =
 	"grid grid-cols-[36px_minmax(0,1fr)_72px_56px_36px] items-center gap-2 text-center";
 const FIELD =
@@ -38,7 +39,12 @@ type Props = {
 	subtitle?: string;
 	sets: WorkoutSet[];
 	previous: Entry[];
-	onRegister: (weightKg: number, reps: number, kind: SetKind) => Promise<void>;
+	onRegister: (
+		weightKg: number,
+		reps: number,
+		kind: SetKind,
+		rir?: number,
+	) => Promise<void>;
 };
 
 export function ExerciseCard({
@@ -51,6 +57,7 @@ export function ExerciseCard({
 	const [weight, setWeight] = useState<string>();
 	const [reps, setReps] = useState<string>();
 	const [warmup, setWarmup] = useState(false);
+	const [rir, setRir] = useState<number>();
 	const [error, setError] = useState("");
 
 	const rows: { workoutSet: WorkoutSet; label: string; before?: Entry }[] = [];
@@ -80,11 +87,13 @@ export function ExerciseCard({
 				parseNumber(weightValue),
 				parseNumber(repsValue),
 				warmup ? "warmup" : "work",
+				warmup ? undefined : rir,
 			);
 
 			setWeight(undefined);
 			setReps(undefined);
 			setWarmup(false);
+			setRir(undefined);
 			setError("");
 		} catch {
 			setError("Informe uma carga e repetições maiores que zero.");
@@ -125,8 +134,15 @@ export function ExerciseCard({
 						>
 							{label}
 						</span>
-						<span className="text-left text-[13px] text-claro">
-							{previousLabel(before)}
+						<span className="flex flex-col text-left leading-tight">
+							<span className="text-[13px] text-claro">
+								{previousLabel(before)}
+							</span>
+							{workoutSet.rir === undefined ? null : (
+								<span className="text-[11px] text-claro/70">
+									RIR {workoutSet.rir === 3 ? "3+" : workoutSet.rir}
+								</span>
+							)}
 						</span>
 						<span className="text-[17px] font-semibold">
 							{numberFormat.format(workoutSet.weightKg)}
@@ -151,17 +167,11 @@ export function ExerciseCard({
 				))}
 
 				<div className={`${ROW} h-12`}>
-					<button
-						type="button"
-						aria-pressed={warmup}
-						aria-label="Marcar como série de aquecimento"
-						onClick={() => setWarmup(!warmup)}
-						className={`mx-auto size-9 rounded-full text-[15px] font-semibold ${
-							warmup ? "bg-escuro text-claro" : ""
-						}`}
+					<span
+						className={`text-[15px] font-semibold ${warmup ? "text-claro" : ""}`}
 					>
 						{warmup ? "A" : workNumber + 1}
-					</button>
+					</span>
 					<span className="text-left text-[13px] text-claro">
 						{previousLabel(warmup ? undefined : previous[workNumber])}
 					</span>
@@ -188,6 +198,46 @@ export function ExerciseCard({
 						<CheckIcon />
 					</button>
 				</div>
+			</div>
+
+			<div className="flex flex-wrap items-center gap-2">
+				{warmup ? (
+					<span className="text-[13px] text-claro">Não conta no volume</span>
+				) : (
+					<div className="flex items-center gap-1.5">
+						<span className="mr-1 text-[13px] font-semibold text-claro">
+							RIR
+						</span>
+						{RIR_OPTIONS.map((option) => (
+							<button
+								key={option}
+								type="button"
+								aria-pressed={rir === option}
+								onClick={() => setRir(rir === option ? undefined : option)}
+								className={`h-9 w-10 rounded-full border text-sm font-semibold ${
+									rir === option
+										? "border-principal bg-principal text-white"
+										: "border-borda bg-escuro text-claro"
+								}`}
+							>
+								{option === 3 ? "3+" : option}
+							</button>
+						))}
+					</div>
+				)}
+
+				<button
+					type="button"
+					aria-pressed={warmup}
+					onClick={() => setWarmup(!warmup)}
+					className={`ml-auto h-9 rounded-full border px-3 text-[13px] font-semibold ${
+						warmup
+							? "border-claro bg-escuro text-texto"
+							: "border-borda text-claro"
+					}`}
+				>
+					Aquecimento
+				</button>
 			</div>
 
 			{error ? (

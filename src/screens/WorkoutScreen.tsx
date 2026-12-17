@@ -90,9 +90,14 @@ export function WorkoutScreen() {
 			? currentExercise.muscleGroup
 			: undefined;
 
-	async function register(weightKg: number, reps: number, kind: SetKind) {
+	async function register(
+		weightKg: number,
+		reps: number,
+		kind: SetKind,
+		rir?: number,
+	) {
 		if (current) {
-			await addSet(current, weightKg, reps, kind);
+			await addSet(current, weightKg, reps, kind, rir);
 		}
 	}
 
