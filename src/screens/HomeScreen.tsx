@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { APP_NAME } from "../app/config";
+import { BARBELL, FLAME, PathIcon, PLAY } from "../components/icons";
 import { Logo } from "../components/Logo";
 import { shortDateLabel } from "../domain/dateLabel";
 import { goalForWeek } from "../domain/goals";
@@ -17,13 +18,6 @@ import { GoalPicker } from "./GoalPicker";
 const CARD = "rounded-2xl border border-borda bg-surface p-4";
 const LABEL = "text-xs font-semibold tracking-[0.14em] text-claro";
 const LINK = "h-10 px-1 text-sm font-medium text-claro";
-
-const FLAME =
-	"M183.89,153.34a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68ZM216,144a88,88,0,0,1-176,0c0-27.92,11-56.47,32.66-84.85a8,8,0,0,1,11.93-.89l24.12,23.41,22-60.41a8,8,0,0,1,12.63-3.41C165.21,36,216,84.55,216,144Zm-16,0c0-46.09-35.79-85.92-58.21-106.33L119.52,98.74a8,8,0,0,1-13.09,3L80.06,76.16C64.09,99.21,56,122,56,144a72,72,0,0,0,144,0Z";
-const PLAY =
-	"M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z";
-const BARBELL =
-	"M248,120h-8V88a16,16,0,0,0-16-16H208V64a16,16,0,0,0-16-16H168a16,16,0,0,0-16,16v56H104V64A16,16,0,0,0,88,48H64A16,16,0,0,0,48,64v8H32A16,16,0,0,0,16,88v32H8a8,8,0,0,0,0,16h8v32a16,16,0,0,0,16,16H48v8a16,16,0,0,0,16,16H88a16,16,0,0,0,16-16V136h48v56a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16v-8h16a16,16,0,0,0,16-16V136h8a8,8,0,0,0,0-16ZM32,168V88H48v80Zm56,24H64V64H88V192Zm104,0H168V64h24V175.82c0,.06,0,.12,0,.18s0,.12,0,.18V192Zm32-24H208V88h16Z";
 
 const DAYS = [
 	{ short: "S", name: "segunda" },
@@ -61,20 +55,6 @@ function CheckIcon() {
 			aria-hidden="true"
 		>
 			<path d="M5 12l5 5 9-10" />
-		</svg>
-	);
-}
-
-function PathIcon({ path, size }: { path: string; size: number }) {
-	return (
-		<svg
-			width={size}
-			height={size}
-			viewBox="0 0 256 256"
-			fill="currentColor"
-			aria-hidden="true"
-		>
-			<path d={path} />
 		</svg>
 	);
 }
