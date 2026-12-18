@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shortDateLabel } from "./dateLabel";
+import { shortDateLabel, workoutDateLabel } from "./dateLabel";
 
 describe("shortDateLabel", () => {
 	it("shows weekday, day and month in capitals", () => {
@@ -18,5 +18,19 @@ describe("shortDateLabel", () => {
 		const saturday = new Date(2026, 11, 19, 23).getTime();
 
 		expect(shortDateLabel(saturday)).toBe("SÁB, 19 DEZ");
+	});
+});
+
+describe("workoutDateLabel", () => {
+	it("capitalizes the weekday and lowercases the month", () => {
+		const sunday = new Date(2026, 11, 13, 10).getTime();
+
+		expect(workoutDateLabel(sunday)).toBe("Dom, 13 dez");
+	});
+
+	it("keeps the accent on saturday", () => {
+		const saturday = new Date(2026, 11, 19, 23).getTime();
+
+		expect(workoutDateLabel(saturday)).toBe("Sáb, 19 dez");
 	});
 });
