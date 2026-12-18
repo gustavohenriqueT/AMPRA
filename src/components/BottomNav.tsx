@@ -25,7 +25,7 @@ export function BottomNav({ current, onChange }: Props) {
 	return (
 		<nav
 			aria-label="Navegação principal"
-			className="fixed inset-x-0 bottom-0 z-[5] flex h-[76px] border-t border-borda bg-escuro px-3 pb-3 pt-2"
+			className="fixed inset-x-0 bottom-0 z-[5] flex border-t border-borda bg-escuro px-3 pb-3 pt-2 standalone:pb-8"
 		>
 			{TABS.map((tab) => {
 				const active = tab.id === current;

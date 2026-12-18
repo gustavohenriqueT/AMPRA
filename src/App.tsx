@@ -34,7 +34,7 @@ function App() {
 
 	return (
 		<>
-			<main className="pb-24">
+			<main className="pb-24 standalone:pb-32">
 				{tab === "home" ? (
 					<HomeScreen
 						onStart={start}

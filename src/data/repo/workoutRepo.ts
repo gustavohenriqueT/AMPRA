@@ -1,4 +1,6 @@
 import type { RoutineWorkout } from "../../domain/routine";
+import type { WorkoutVolume } from "../../domain/weeklyVolume";
+import { workoutVolumes } from "../../domain/workoutVolumes";
 import { db } from "../db";
 import type { Workout, WorkoutSet } from "../types";
 
@@ -64,6 +66,16 @@ export async function listFinishedWorkoutStarts(): Promise<number[]> {
 	return workouts
 		.filter((workout) => typeof workout.endedAt === "number")
 		.map((workout) => workout.startedAt);
+}
+
+export async function listFinishedWorkoutVolumes(): Promise<WorkoutVolume[]> {
+	const workouts = await db.workouts.toArray();
+	const finished = workouts.filter(
+		(workout) => typeof workout.endedAt === "number",
+	);
+	const sets = await db.sets.toArray();
+
+	return workoutVolumes(finished, sets);
 }
 
 export function listRoutineWorkouts(): Promise<RoutineWorkout[]> {
