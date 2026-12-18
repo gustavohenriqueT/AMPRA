@@ -10,7 +10,8 @@
 		"check": "biome check --write .",
 		"generate-pwa-assets": "pwa-assets-generator",
 		"test": "vitest run",
-		"test:watch": "vitest"
+		"test:watch": "vitest",
+		"preview:fresh": "npm run build && npm run preview"
 	},
 	"dependencies": {
 		"@fontsource/barlow-condensed": "^5.3.1",

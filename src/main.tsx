@@ -5,6 +5,7 @@ import App from "./App.tsx";
 import { db } from "./data/db";
 import * as repo from "./data/repo/workoutRepo";
 import "./app/tailwind.css";
+import { UpdatePrompt } from "./components/UpdatePrompt";
 
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
@@ -18,5 +19,6 @@ Object.assign(window, { db, repo });
 createRoot(document.getElementById("root")!).render(
 	<StrictMode>
 		<App />
+		<UpdatePrompt />
 	</StrictMode>,
 );
