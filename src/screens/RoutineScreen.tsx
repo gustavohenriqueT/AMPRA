@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
+import { Button } from "../components/Button";
 import type { RoutineDay } from "../data/types";
 import { namesForIds } from "../domain/exerciseLines";
 import { useRoutineStore } from "../state/routineStore";
 import { RoutineDayForm } from "./RoutineDayForm";
-import { cardStyle, mutedStyle, titleStyle } from "./styles";
 
 type Editing = RoutineDay | "new" | null;
 
@@ -52,53 +52,53 @@ export function RoutineScreen({ onBack }: Props) {
 	}
 
 	return (
-		<div style={{ padding: 24, display: "grid", gap: 16 }}>
-			<h1 style={titleStyle}>Minha ficha</h1>
+		<div className="grid gap-4 px-5 py-6 text-texto">
+			<h1 className="font-display text-4xl font-bold leading-none">
+				Minha ficha
+			</h1>
 
 			{days.length === 0 ? (
-				<p style={mutedStyle}>Nenhum dia cadastrado ainda.</p>
+				<p className="rounded-2xl border border-dashed border-borda p-6 text-center text-claro">
+					Nenhum dia cadastrado ainda.
+				</p>
 			) : null}
 
 			{days.map((day) => (
 				<section
 					key={day.id}
-					style={{ ...cardStyle, display: "grid", gap: 12 }}
+					className="grid gap-3 rounded-2xl border border-borda bg-surface p-4"
 				>
-					<strong>{day.name}</strong>
-					<p style={mutedStyle}>
-						{namesForIds(day.exerciseIds, exercises).join(", ")}
-					</p>
-					<button
-						type="button"
-						className="button button-secondary"
-						onClick={() => setEditing(day)}
-					>
-						Editar
-					</button>
-					<button
-						type="button"
-						className="button button-secondary"
-						onClick={() => handleRemove(day)}
-					>
-						Excluir
-					</button>
+					<div>
+						<h2 className="font-display text-2xl font-bold leading-tight">
+							{day.name}
+						</h2>
+						<p className="mt-1 text-sm text-claro">
+							{namesForIds(day.exerciseIds, exercises).join(", ")}
+						</p>
+					</div>
+					<div className="grid grid-cols-2 gap-2.5">
+						<Button
+							variant="secondary"
+							size="sm"
+							onClick={() => setEditing(day)}
+						>
+							Editar
+						</Button>
+						<Button
+							variant="secondary"
+							size="sm"
+							onClick={() => handleRemove(day)}
+						>
+							Excluir
+						</Button>
+					</div>
 				</section>
 			))}
 
-			<button
-				type="button"
-				className="button"
-				onClick={() => setEditing("new")}
-			>
-				Adicionar dia
-			</button>
-			<button
-				type="button"
-				className="button button-secondary"
-				onClick={onBack}
-			>
+			<Button onClick={() => setEditing("new")}>Adicionar dia</Button>
+			<Button variant="secondary" onClick={onBack}>
 				Voltar
-			</button>
+			</Button>
 		</div>
 	);
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button } from "../components/Button";
 import { MAX_WEEKLY_GOAL, MIN_WEEKLY_GOAL } from "../domain/goals";
 
 const DEFAULT_GOAL = 3;
@@ -22,63 +23,38 @@ export function GoalPicker({
 	const [selected, setSelected] = useState(initial);
 
 	return (
-		<div style={{ padding: 24, display: "grid", gap: 20 }}>
-			<h1
-				style={{
-					fontFamily: "var(--font-display)",
-					fontSize: 36,
-					margin: 0,
-				}}
-			>
+		<div className="grid gap-5 px-5 py-6 text-texto">
+			<h1 className="font-display text-4xl font-bold leading-none">
 				Quantos treinos por semana?
 			</h1>
-			<p style={{ color: "var(--color-claro)", margin: 0 }}>
+			<p className="text-claro">
 				Você pode mudar depois. A mudança vale a partir desta semana.
 			</p>
 
-			<div
-				style={{
-					display: "grid",
-					gridTemplateColumns: "repeat(7, 1fr)",
-					gap: 8,
-				}}
-			>
+			<div className="grid grid-cols-7 gap-2">
 				{OPTIONS.map((option) => (
 					<button
 						key={option}
 						type="button"
-						className={
-							option === selected ? "button" : "button button-secondary"
-						}
 						aria-pressed={option === selected}
-						style={{
-							padding: 0,
-							fontFamily: "var(--font-display)",
-							fontSize: 24,
-						}}
 						onClick={() => setSelected(option)}
+						className={`h-[54px] rounded-[14px] border font-display text-2xl font-bold active:scale-[0.98] ${
+							option === selected
+								? "border-claro/50 bg-principal text-white"
+								: "border-borda bg-surface text-texto"
+						}`}
 					>
 						{option}
 					</button>
 				))}
 			</div>
 
-			<button
-				type="button"
-				className="button"
-				onClick={() => onConfirm(selected)}
-			>
-				Confirmar meta
-			</button>
+			<Button onClick={() => onConfirm(selected)}>Confirmar meta</Button>
 
 			{onCancel ? (
-				<button
-					type="button"
-					className="button button-secondary"
-					onClick={onCancel}
-				>
+				<Button variant="secondary" onClick={onCancel}>
 					Cancelar
-				</button>
+				</Button>
 			) : null}
 		</div>
 	);
