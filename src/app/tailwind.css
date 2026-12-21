@@ -3,14 +3,24 @@
 @custom-variant standalone (@media (display-mode: standalone));
 
 @theme {
-    --color-principal: #2d7980;
-    --color-destaque: #f2d155;
-    --color-claro: #80c8cf;
-    --color-escuro: #112e31;
-    --color-surface: #1b393c;
-    --color-borda: #2a4f53;
-    --color-texto: #e6f4f5;
+	--color-principal: #2d7980;
+	--color-destaque: #f2d155;
+	--color-claro: #80c8cf;
+	--color-escuro: #112e31;
+	--color-surface: #1b393c;
+	--color-borda: #2a4f53;
+	--color-texto: #e6f4f5;
 
-    --font-display: "Barlow Condensed", sans-serif;
-    --font-body: "Inter", system-ui, sans-serif;
+	--font-display: "Barlow Condensed", sans-serif;
+	--font-body: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+	html {
+		color-scheme: dark;
+	}
+
+	body {
+		@apply bg-escuro font-body text-texto;
+	}
 }
