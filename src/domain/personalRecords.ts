@@ -11,7 +11,7 @@ export type RecordSet = {
 	kind?: SetKind;
 };
 
-export type PersonalRecord = {
+export type RecordEntry = {
 	exerciseId: string;
 	weightKg: number;
 	reps: number;
@@ -22,7 +22,7 @@ function score(set: RecordSet): number {
 	return oneRepMax(set.weightKg, set.reps);
 }
 
-export function personalRecords(sets: RecordSet[]): PersonalRecord[] {
+export function personalRecords(sets: RecordSet[]): RecordEntry[] {
 	const best = new Map<string, RecordSet>();
 
 	for (const set of sets) {
