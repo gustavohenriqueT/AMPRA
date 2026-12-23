@@ -11,9 +11,17 @@ export function UpdatePrompt() {
 			if (!registration) {
 				return;
 			}
-			setInterval(() => {
-				registration.update();
-			}, CHECK_EVERY_MS);
+
+			const check = () => {
+				registration.update().catch(() => undefined);
+			};
+
+			setInterval(check, CHECK_EVERY_MS);
+			document.addEventListener("visibilitychange", () => {
+				if (document.visibilityState === "visible") {
+					check();
+				}
+			});
 		},
 	});
 
