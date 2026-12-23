@@ -4,7 +4,7 @@ import { parseExerciseLines } from "../domain/exerciseLines";
 import { cleanName } from "../domain/exerciseName";
 
 const FIELD =
-	"w-full rounded-[14px] border border-claro/30 bg-surface px-4 py-3 text-base text-texto placeholder:text-claro/50 focus-visible:border-claro focus-visible:outline-2 focus-visible:outline-claro";
+	"w-full rounded-[14px] border border-claro/50 bg-claro/10 px-4 py-3 text-base text-texto placeholder:text-claro/60 focus-visible:border-claro focus-visible:outline-2 focus-visible:outline-claro";
 
 type Props = {
 	initialName: string;
