@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { durationLabel, historyDetailLabel } from "./historyLabels";
+import {
+	durationLabel,
+	historyCountLabel,
+	historyDetailLabel,
+} from "./historyLabels";
 
 const MIN = 60000;
 
@@ -40,5 +44,19 @@ describe("historyDetailLabel", () => {
 
 	it("trata zero como plural", () => {
 		expect(historyDetailLabel(0, 0)).toBe("0 séries · 0 exercícios");
+	});
+});
+
+describe("historyCountLabel", () => {
+	it("avisa quando não há treinos", () => {
+		expect(historyCountLabel(0)).toBe("Nenhum treino registrado");
+	});
+
+	it("usa o singular com um treino", () => {
+		expect(historyCountLabel(1)).toBe("1 treino registrado");
+	});
+
+	it("usa o plural com vários treinos", () => {
+		expect(historyCountLabel(12)).toBe("12 treinos registrados");
 	});
 });

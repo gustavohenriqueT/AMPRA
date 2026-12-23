@@ -31,3 +31,13 @@ export function historyDetailLabel(
 
 	return `${sets} · ${exercises}`;
 }
+
+export function historyCountLabel(count: number): string {
+	if (count === 0) {
+		return "Nenhum treino registrado";
+	}
+
+	return `${plural(count, "treino", "treinos")} ${
+		count === 1 ? "registrado" : "registrados"
+	}`;
+}
