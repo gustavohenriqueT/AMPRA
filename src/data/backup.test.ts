@@ -3,6 +3,7 @@ import {
 	BACKUP_VERSION,
 	type BackupTables,
 	backupFileName,
+	backupSummary,
 	createBackup,
 	parseBackup,
 } from "./backup";
@@ -121,5 +122,36 @@ describe("backupFileName", () => {
 		const timestamp = new Date(2026, 11, 24, 0, 5).getTime();
 
 		expect(backupFileName(timestamp)).toBe("ampra-backup-2026-12-24.json");
+	});
+});
+
+describe("backupSummary", () => {
+	it("mostra a data local e conta só os treinos terminados", () => {
+		const exportedAt = new Date(2026, 11, 24, 8, 30).getTime();
+		const backup = createBackup(
+			{
+				...emptyTables(),
+				workouts: [
+					{ id: "w1", title: "A", startedAt: 1, endedAt: 2, updatedAt: 2 },
+					{ id: "w2", title: "B", startedAt: 3, updatedAt: 3 },
+				],
+			},
+			exportedAt,
+		);
+
+		expect(backupSummary(backup)).toEqual({
+			dateLabel: "24/12/2026",
+			workoutCount: 1,
+		});
+	});
+
+	it("conta zero treinos num backup vazio", () => {
+		const exportedAt = new Date(2026, 0, 5).getTime();
+		const backup = createBackup(emptyTables(), exportedAt);
+
+		expect(backupSummary(backup)).toEqual({
+			dateLabel: "05/01/2026",
+			workoutCount: 0,
+		});
 	});
 });

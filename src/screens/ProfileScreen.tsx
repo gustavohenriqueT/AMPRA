@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BackupSection } from "../components/BackupSection";
 import { SettingsRow } from "../components/SettingsRow";
 import { StatTile } from "../components/StatTile";
 import { goalForWeek } from "../domain/goals";
@@ -75,6 +76,7 @@ export function ProfileScreen() {
 					onClick={() => setEditing(true)}
 				/>
 			</div>
+			<BackupSection />
 		</section>
 	);
 }

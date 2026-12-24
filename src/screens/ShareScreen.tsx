@@ -1,7 +1,7 @@
 import { type ChangeEvent, useEffect, useState } from "react";
 import { CloseButton } from "../components/CloseButton";
 import { renderShareCard, type ShareCardData } from "../share/renderShareCard";
-import { shareImage } from "../share/shareFile";
+import { shareFile} from "../share/shareFile";
 
 type Props = {
 	data: ShareCardData;
@@ -65,7 +65,7 @@ export function ShareScreen({ data, onClose }: Props) {
 		}
 		setBusy(true);
 		try {
-			await shareImage(card.blob, "ampra-treino.png");
+			await shareFile(card.blob, "ampra-treino.png");
 		} catch {
 			setError("Não foi possível compartilhar");
 		} finally {

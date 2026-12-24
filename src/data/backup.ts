@@ -114,3 +114,17 @@ export function backupFileName(timestamp: number): string {
 
 	return `ampra-backup-${year}-${month}-${day}.json`;
 }
+
+export function backupSummary(backup: Backup): {
+	dateLabel: string;
+	workoutCount: number;
+} {
+	const date = new Date(backup.exportedAt);
+	const day = twoDigits(date.getDate());
+	const month = twoDigits(date.getMonth() + 1);
+	const workoutCount = backup.tables.workouts.filter(
+		(workout) => workout.endedAt !== undefined,
+	).length;
+
+	return { dateLabel: `${day}/${month}/${date.getFullYear()}`, workoutCount };
+}
