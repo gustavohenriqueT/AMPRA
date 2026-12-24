@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vitest";
+import {
+	BACKUP_VERSION,
+	type BackupTables,
+	createBackup,
+	parseBackup,
+} from "./backup";
+
+const NOW = 1700000000000;
+
+function emptyTables(): BackupTables {
+	return {
+		workouts: [],
+		exercises: [],
+		sets: [],
+		records: [],
+		unlocked: [],
+		goals: [],
+		routineDays: [],
+	};
+}
+
+function textWith(changes: Record<string, unknown>): string {
+	return JSON.stringify({ ...createBackup(emptyTables(), NOW), ...changes });
+}
+
+describe("createBackup", () => {
+	it("junta o formato, a versão, a data e as tabelas", () => {
+		const backup = createBackup(emptyTables(), NOW);
+
+		expect(backup).toEqual({
+			format: "ampra-backup",
+			version: BACKUP_VERSION,
+			exportedAt: NOW,
+			tables: emptyTables(),
+		});
+	});
+});
+
+describe("parseBackup", () => {
+	it("lê de volta o que foi exportado", () => {
+		const tables = {
+			...emptyTables(),
+			workouts: [
+				{
+					id: "w1",
+					title: "Costas",
+					startedAt: 1000,
+					endedAt: 2000,
+					updatedAt: 2000,
+				},
+			],
+		};
+		const backup = createBackup(tables, NOW);
+
+		expect(parseBackup(JSON.stringify(backup))).toEqual({
+			ok: true,
+			backup,
+		});
+	});
+
+	it("recusa um texto que não é JSON", () => {
+		expect(parseBackup("{não é json")).toEqual({
+			ok: false,
+			reason: "O arquivo não é um JSON válido.",
+		});
+	});
+
+	it("recusa um JSON que não é backup do AMPRA", () => {
+		const result = parseBackup(textWith({ format: "outro-app" }));
+
+		expect(result).toEqual({
+			ok: false,
+			reason: "Este arquivo não é um backup do AMPRA.",
+		});
+	});
+
+	it("recusa um JSON que é uma lista", () => {
+		expect(parseBackup("[]").ok).toBe(false);
+	});
+
+	it("recusa um backup de versão mais nova", () => {
+		const result = parseBackup(textWith({ version: BACKUP_VERSION + 1 }));
+
+		expect(result).toEqual({
+			ok: false,
+			reason: expect.stringContaining("mais nova"),
+		});
+	});
+
+	it("recusa um backup sem uma das tabelas", () => {
+		const tables = { ...emptyTables(), sets: undefined };
+		const result = parseBackup(textWith({ tables }));
+
+		expect(result).toEqual({
+			ok: false,
+			reason: expect.stringContaining("sets"),
+		});
+	});
+
+	it("recusa uma linha sem chave", () => {
+		const tables = { ...emptyTables(), workouts: [{ title: "Sem id" }] };
+		const result = parseBackup(textWith({ tables }));
+
+		expect(result).toEqual({
+			ok: false,
+			reason: expect.stringContaining("workouts"),
+		});
+	});
+});
