@@ -101,3 +101,16 @@ export function parseBackup(text: string): BackupResult {
 
 	return { ok: true, backup: raw as Backup };
 }
+
+function twoDigits(value: number): string {
+	return String(value).padStart(2, "0");
+}
+
+export function backupFileName(timestamp: number): string {
+	const date = new Date(timestamp);
+	const year = date.getFullYear();
+	const month = twoDigits(date.getMonth() + 1);
+	const day = twoDigits(date.getDate());
+
+	return `ampra-backup-${year}-${month}-${day}.json`;
+}

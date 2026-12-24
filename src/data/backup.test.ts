@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	BACKUP_VERSION,
 	type BackupTables,
+	backupFileName,
 	createBackup,
 	parseBackup,
 } from "./backup";
@@ -106,5 +107,19 @@ describe("parseBackup", () => {
 			ok: false,
 			reason: expect.stringContaining("workouts"),
 		});
+	});
+});
+
+describe("backupFileName", () => {
+	it("usa a data local com mês e dia de dois dígitos", () => {
+		const timestamp = new Date(2026, 0, 5, 23, 59).getTime();
+
+		expect(backupFileName(timestamp)).toBe("ampra-backup-2026-01-05.json");
+	});
+
+	it("não troca o dia logo depois da meia-noite", () => {
+		const timestamp = new Date(2026, 11, 24, 0, 5).getTime();
+
+		expect(backupFileName(timestamp)).toBe("ampra-backup-2026-12-24.json");
 	});
 });

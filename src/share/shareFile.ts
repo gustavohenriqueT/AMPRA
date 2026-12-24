@@ -1,4 +1,4 @@
-type ShareResult = "shared" | "downloaded" | "cancelled";
+export type ShareResult = "shared" | "downloaded" | "cancelled";
 
 function download(blob: Blob, fileName: string) {
 	const url = URL.createObjectURL(blob);
@@ -9,7 +9,7 @@ function download(blob: Blob, fileName: string) {
 	setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export async function shareImage(
+export async function shareFile(
 	blob: Blob,
 	fileName: string,
 ): Promise<ShareResult> {

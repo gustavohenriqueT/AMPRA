@@ -1,7 +1,7 @@
 import { type ChangeEvent, useEffect, useState } from "react";
 import { CloseButton } from "../components/CloseButton";
 import { renderShareCard, type ShareCardData } from "../share/renderShareCard";
-import { shareImage } from "../share/shareImage";
+import { shareImage } from "../share/shareFile";
 
 type Props = {
 	data: ShareCardData;
